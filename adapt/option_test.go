@@ -173,4 +173,24 @@ func TestSetCodeForTrade(t *testing.T) {
 	opts2 = opts2.SetCodeForTrade("AAPL")
 	should.Equal("AAPL", opts2["code"])
 	should.Nil(opts2["secMarket"])
+
+	opts3 := NewOptions()
+	opts3 = opts3.SetCodeForTrade("US.BRK.B")
+	should.Equal("BRK.B", opts3["code"])
+	should.Equal(GetTrdMarketID("US"), opts3["secMarket"])
+
+	opts4 := NewOptions()
+	opts4 = opts4.SetCodeForTrade("US..XSP260330C550000")
+	should.Equal(".XSP260330C550000", opts4["code"])
+	should.Equal(GetTrdMarketID("US"), opts4["secMarket"])
+
+	opts5 := NewOptions()
+	opts5 = opts5.SetCodeForTrade("XX.FOO")
+	should.Equal("XX.FOO", opts5["code"])
+	should.Nil(opts5["secMarket"])
+
+	opts6 := NewOptions()
+	opts6 = opts6.SetCodeForTrade("US.")
+	should.Equal("US.", opts6["code"])
+	should.Nil(opts6["secMarket"])
 }

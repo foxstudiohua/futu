@@ -2,7 +2,6 @@ package adapt
 
 import (
 	"encoding/json"
-	"strings"
 
 	"github.com/hyperjiang/futu/pb/qotstockfilter"
 	"github.com/hyperjiang/futu/pb/trdcommon"
@@ -95,12 +94,14 @@ func (o Options) ToProto(msg proto.Message) error {
 }
 
 // SetCodeForTrade sets the code for trade.
+// A mapped market prefix is peeled at the first dot; the rest of the code is kept as-is.
+// An unmapped or unsplittable code is stored whole and leaves secMarket unset.
 func (o Options) SetCodeForTrade(code string) Options {
-	arr := strings.Split(code, ".")
-	if len(arr) == 2 {
-		if id := GetTrdMarketID(arr[0]); id > 0 {
+	if market, symbol, ok := splitAssembledCode(code); ok {
+		if id := GetTrdMarketID(market); id > 0 {
 			o["secMarket"] = id
-			o["code"] = arr[1]
+			o["code"] = symbol
+			return o
 		}
 	}
 

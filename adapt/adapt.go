@@ -9,16 +9,27 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
+// splitAssembledCode splits a client code on the first dot only.
+// The symbol keeps every later character, including extra dots and a leading dot.
+func splitAssembledCode(code string) (market, symbol string, ok bool) {
+	code = strings.TrimSpace(code)
+	i := strings.Index(code, ".")
+	if i <= 0 || i >= len(code)-1 {
+		return "", "", false
+	}
+	return code[:i], code[i+1:], true
+}
+
 // NewSecurity creates a new Security by a code string, e.g. "HK.00700".
 func NewSecurity(code string) *qotcommon.Security {
-	arr := strings.Split(code, ".")
-	if len(arr) != 2 {
+	market, symbol, ok := splitAssembledCode(code)
+	if !ok {
 		return nil
 	}
 
 	return &qotcommon.Security{
-		Market: GetMarketID(arr[0]),
-		Code:   &arr[1],
+		Market: GetMarketID(market),
+		Code:   proto.String(symbol),
 	}
 }
 

@@ -18,6 +18,35 @@ func TestNewSecurity(t *testing.T) {
 	should.Equal("00700", s.GetCode())
 
 	should.Nil(NewSecurity("00700"))
+	should.Nil(NewSecurity(""))
+	should.Nil(NewSecurity(".XSP"))
+	should.Nil(NewSecurity("US."))
+
+	brk := NewSecurity("US.BRK.B")
+	should.NotNil(brk)
+	should.Equal(int32(11), brk.GetMarket())
+	should.Equal("BRK.B", brk.GetCode())
+
+	xsp := NewSecurity("US..XSP")
+	should.NotNil(xsp)
+	should.Equal(int32(11), xsp.GetMarket())
+	should.Equal(".XSP", xsp.GetCode())
+	should.Equal("US..XSP", SecurityToCode(xsp))
+
+	contract := NewSecurity("US..XSP260330C550000")
+	should.NotNil(contract)
+	should.Equal(int32(11), contract.GetMarket())
+	should.Equal(".XSP260330C550000", contract.GetCode())
+
+	plate := NewSecurity("HK.HSI Constituent Stocks")
+	should.NotNil(plate)
+	should.Equal(int32(1), plate.GetMarket())
+	should.Equal("HSI Constituent Stocks", plate.GetCode())
+
+	unknown := NewSecurity("XX.FOO")
+	should.NotNil(unknown)
+	should.Equal(int32(0), unknown.GetMarket())
+	should.Equal("FOO", unknown.GetCode())
 }
 
 func TestNewSecurities(t *testing.T) {
